@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MJCinemaEmpire - Movie Tv Shows And More Content</title>
+    <!-- Tailwind CSS & FontAwesome CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { brand: { red: '#e50914', gold: '#f5c518', dark: '#0f172a' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col custom-scrollbar">
+
+    <!-- Top Announcement Bar (YouTube Added, Telegram Removed) -->
+    <div class="bg-gradient-to-r from-red-700 via-slate-900 to-red-700 text-white text-xs py-2 px-4 text-center font-bold flex items-center justify-between shadow-lg border-b border-red-600/30">
+        <span class="flex-1 flex items-center justify-center gap-2">
+            <i class="fa-brands fa-youtube text-red-500 text-base"></i> 
+            Subscribe to our Official YouTube Channel for Trailers & Movie Updates!
+        </span>
+        <a href="https://m.youtube.com/@MMCinemaClub11" target="_blank" class="bg-red-600 hover:bg-red-700 text-white border border-red-400 px-3 py-1 rounded-full text-xs font-black transition ml-2 shadow flex items-center gap-1.5">
+            <i class="fa-brands fa-youtube"></i> YOUTUBE
+        </a>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <a href="index.html" class="flex items-center gap-2 text-2xl md:text-3xl font-black tracking-wider uppercase">
+                <span class="text-brand-red">MJ</span><span>Cinema</span><span class="text-brand-gold text-xs bg-slate-800 px-2 py-0.5 rounded border border-amber-500/30">EMPIRE</span>
+            </a>
+
+            <!-- Search Bar -->
+            <div class="relative flex-1 max-w-md">
+                <input type="text" id="searchInput" onkeyup="renderMovies()" placeholder="Search Movies, IMDb Rate, Dual Audio..." 
+                       class="w-full bg-slate-800 text-xs text-slate-200 rounded-full pl-10 pr-4 py-2 border border-slate-700 focus:outline-none focus:border-brand-red transition">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+            </div>
+        </div>
+
+        <!-- Categories Navigation Tabs -->
+        <nav class="bg-slate-900/90 border-t border-slate-800 px-4 py-2">
+            <div id="categoryTabs" class="max-w-7xl mx-auto flex items-center gap-2 text-xs font-semibold overflow-x-auto whitespace-nowrap custom-scrollbar">
+                <!-- Dynamic tabs -->
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-6">
+            <h2 class="text-lg md:text-xl font-bold flex items-center gap-2 border-l-4 border-brand-red pl-3">
+                Movie Tv Shows And More Content
+            </h2>
+            <span class="text-xs text-slate-400">Total Movies: <span id="movieCount" class="text-amber-400 font-bold">0</span></span>
+        </div>
+
+        <!-- Movie Cards Grid -->
+        <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            <!-- Dynamic Movie Cards -->
+        </div>
+    </main>
+
+    <!-- MKVCINEMAS STYLE POPUP MODAL (WITH MEGAUP & GDRIVE) -->
+    <div id="mkvModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto custom-scrollbar shadow-2xl relative p-4 md:p-6">
+            
+            <!-- Close Button -->
+            <button onclick="closeMkvModal()" class="absolute top-4 right-4 bg-slate-800 hover:bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center transition z-10">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Title & Quality Badges -->
+            <h2 id="modalTitle" class="text-xl font-black text-slate-100 mb-2 pr-10">Movie Title</h2>
+            <div class="flex flex-wrap items-center gap-2 text-xs mb-4">
+                <span id="modalQuality" class="bg-brand-red text-white px-2.5 py-0.5 rounded font-black">1080p FHD</span>
+                <span id="modalAudio" class="bg-cyan-950 text-cyan-400 border border-cyan-800 px-2 py-0.5 rounded font-bold">Dual Audio</span>
+                <span id="modalCategory" class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-semibold">Action</span>
+                <!-- IMDb Badge -->
+                <span class="bg-amber-500 text-slate-950 font-black px-2 py-0.5 rounded flex items-center gap-1 shadow">
+                    <i class="fa-solid fa-star"></i> IMDb <span id="modalImdb">8.5</span>/10
+                </span>
+            </div>
+
+            <!-- MkvCinemas Style MediaInfo Specs Box -->
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono mb-6 space-y-1.5 text-slate-300">
+                <div class="text-amber-400 font-bold mb-2 font-sans border-b border-slate-800 pb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info"></i> MkvCinemas MediaInfo Specifications:
+                </div>
+                <p><span class="text-slate-500">File Name:</span> <span id="specTitle" class="text-slate-200">Movie Title</span></p>
+                <p><span class="text-slate-500">Format:</span> MKV (x265 / HEVC 10bit)</p>
+                <p><span class="text-slate-500">Audio Tracks:</span> <span id="specAudio" class="text-cyan-400">Track 1: Hindi DD5.1 / Track 2: English AAC</span></p>
+                <p><span class="text-slate-500">Subtitles:</span> English [Softcoded]</p>
+                <p><span class="text-slate-500">IMDb Rating:</span> <span id="specImdb" class="text-amber-400 font-bold">8.5/10</span></p>
+            </div>
+
+            <!-- Screenshot Previews -->
+            <div class="mb-6">
+                <h3 class="text-xs font-bold mb-2 text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-images text-amber-400"></i> Sample Screenshot Previews:
+                </h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&q=80" alt="Screen 1" class="rounded border border-slate-800 w-full h-28 object-cover">
+                    <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500&q=80" alt="Screen 2" class="rounded border border-slate-800 w-full h-28 object-cover">
+                </div>
+            </div>
+
+            <!-- HTML5 Video Player -->
+            <div class="mb-6 bg-black rounded-xl overflow-hidden border border-slate-800 shadow-2xl">
+                <div class="bg-slate-950 px-4 py-2 border-b border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-400">
+                    <span><i class="fa-solid fa-circle-play"></i> Online Player: Watch Player</span>
+                    <span class="text-slate-500 font-normal">Full HD Stream</span>
+                </div>
+                <video id="videoPlayer" controls controlsList="nodownload" class="w-full h-[240px] sm:h-[350px] md:h-[420px] bg-black">
+                    Your browser does not support HTML5 Video.
+                </video>
+            </div>
+
+            <!-- MEGAUP & GDRIVE DOWNLOAD LINKS -->
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <h3 class="text-xs font-bold mb-3 text-emerald-400 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> Select Download Server:
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
+                    
+                    <!-- MegaUp Button -->
+                    <a id="modalMegaUp" href="#" target="_blank" class="flex items-center justify-between bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 p-3 rounded-lg transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-bolt"></i> MegaUp Server</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </a>
+
+                    <!-- GDrive Button -->
+                    <a id="modalGDrive" href="#" target="_blank" class="flex items-center justify-between bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 p-3 rounded-lg transition">
+                        <span class="flex items-center gap-2"><i class="fa-brands fa-google-drive"></i> GDrive Instant</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </a>
+
+                    <!-- Direct Cloud Link -->
+                    <a id="modalDirect" href="#" target="_blank" class="flex items-center justify-between bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 p-3 rounded-lg transition">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-link"></i> Direct Cloud</span>
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-6 px-4 mt-12 text-center text-xs text-slate-500">
+        <p class="font-bold text-slate-400">MJCinemaEmpire &copy; 2026 - MkvCinemas Style Movie Portal</p>
+    </footer>
+
+    <!-- Database Engine -->
+    <script>
+        let db;
+        let selectedCategory = 'all';
+        let currentObjectUrl = null;
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open("MJCinemaFinalDB", 5);
+                request.onupgradeneeded = (e) => {
+                    db = e.target.result;
+                    if (!db.objectStoreNames.contains("movies")) {
+                        db.createObjectStore("movies", { keyPath: "id" });
+                    }
+                    if (!db.objectStoreNames.contains("categories")) {
+                        db.createObjectStore("categories", { keyPath: "id" });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+                request.onerror = (e) => reject(e);
+            });
+        }
+
+        window.onload = async function() {
+            await initDB();
+            loadCategories();
+            renderMovies();
+
+            window.addEventListener('storage', () => {
+                loadCategories();
+                renderMovies();
+            });
+        };
+
+        function loadCategories() {
+            const tx = db.transaction("categories", "readonly");
+            const store = tx.objectStore("categories");
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                let categories = request.result;
+                if (categories.length === 0) {
+                    categories = [
+                        { id: '1', name: 'Bollywood' },
+                        { id: '2', name: 'Hollywood' },
+                        { id: '3', name: 'Action' },
+                        { id: '4', name: 'Sci-Fi' }
+                    ];
+                }
+
+                const nav = document.getElementById('categoryTabs');
+                nav.innerHTML = `
+                    <button onclick="filterByCategory('all')" class="category-btn ${selectedCategory === 'all' ? 'bg-brand-red text-white font-bold' : 'bg-slate-800 text-slate-300'} px-3 py-1.5 rounded-lg transition">All Movies</button>
+                ` + categories.map(c => `
+                    <button onclick="filterByCategory('${c.name}')" class="category-btn ${selectedCategory === c.name ? 'bg-brand-red text-white font-bold' : 'bg-slate-800 text-slate-300'} px-3 py-1.5 rounded-lg transition">${c.name}</button>
+                `).join('');
+            };
+        }
+
+        function filterByCategory(catName) {
+            selectedCategory = catName;
+            loadCategories();
+            renderMovies();
+        }
+
+        function renderMovies() {
+            const tx = db.transaction("movies", "readonly");
+            const store = tx.objectStore("movies");
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                const movies = request.result;
+                const grid = document.getElementById('movieGrid');
+                const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+                const filtered = movies.filter(m => {
+                    const matchesSearch = m.title.toLowerCase().includes(searchVal);
+                    const matchesCategory = (selectedCategory === 'all' || m.category === selectedCategory);
+                    return matchesSearch && matchesCategory;
+                });
+
+                document.getElementById('movieCount').innerText = filtered.length;
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-bold">No movies found. Add movies from Admin Panel!</div>`;
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(m => `
+                    <div class="movie-card bg-slate-900 rounded-lg overflow-hidden border border-slate-800 hover:border-slate-700 transition transform hover:-translate-y-1 shadow-xl flex flex-col">
+                        <div class="relative group cursor-pointer" onclick="openMkvModal('${m.id}')">
+                            <img src="${m.poster || 'https://via.placeholder.com/300x400?text=No+Poster'}" alt="${m.title}" class="w-full h-64 md:h-72 object-cover">
+                            <span class="absolute top-2 left-2 bg-brand-red text-white text-[10px] font-black px-2 py-0.5 rounded shadow">${m.quality}</span>
+                            
+                            <!-- IMDb Rating Badge -->
+                            <span class="absolute top-2 right-2 bg-amber-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded flex items-center gap-1 shadow">
+                                <i class="fa-solid fa-star"></i> ${m.rating || '8.5'}
+                            </span>
+
+                            <span class="absolute bottom-2 left-2 bg-slate-950/80 text-cyan-400 text-[10px] font-bold px-2 py-0.5 rounded border border-cyan-500/30">
+                                ${m.audio}
+                            </span>
+                            <div class="absolute inset-0 bg-slate-950/85 opacity-0 group-hover:opacity-100 transition duration-300 flex flex-col items-center justify-center p-3 gap-2">
+                                <button class="w-full bg-brand-red text-white text-xs font-bold py-2.5 rounded shadow flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-film"></i> Open Details
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-3 flex-1 flex flex-col justify-between">
+                            <h3 onclick="openMkvModal('${m.id}')" class="text-xs md:text-sm font-bold text-slate-100 line-clamp-2 hover:text-brand-red cursor-pointer">${m.title}</h3>
+                            <div class="mt-2 pt-2 border-t border-slate-800 flex justify-between text-[10px] text-slate-400">
+                                <span>${m.category}</span>
+                                <span class="text-amber-400 font-bold"><i class="fa-solid fa-star"></i> ${m.rating || '8.5'} IMDb</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            };
+        }
+
+        // Open Modal
+        function openMkvModal(id) {
+            const tx = db.transaction("movies", "readonly");
+            const store = tx.objectStore("movies");
+            const request = store.get(id);
+
+            request.onsuccess = () => {
+                const m = request.result;
+                if (!m) return;
+
+                document.getElementById('modalTitle').innerText = m.title;
+                document.getElementById('modalQuality').innerText = m.quality;
+                document.getElementById('modalAudio').innerText = m.audio;
+                document.getElementById('modalCategory').innerText = m.category;
+                document.getElementById('modalImdb').innerText = m.rating || '8.5';
+
+                document.getElementById('specTitle').innerText = m.title;
+                document.getElementById('specAudio').innerText = `Track 1: ${m.audio} | Track 2: English AAC`;
+                document.getElementById('specImdb').innerText = `${m.rating || '8.5'}/10`;
+
+                const videoPlayer = document.getElementById('videoPlayer');
+
+                if (currentObjectUrl) {
+                    URL.revokeObjectURL(currentObjectUrl);
+                }
+
+                if (m.videoFile) {
+                    currentObjectUrl = URL.createObjectURL(m.videoFile);
+                    videoPlayer.src = currentObjectUrl;
+                } else if (m.videoUrl) {
+                    videoPlayer.src = m.videoUrl;
+                } else {
+                    videoPlayer.src = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+                }
+
+                // Links
+                document.getElementById('modalMegaUp').href = m.megaup || '#';
+                document.getElementById('modalGDrive').href = m.gdrive || '#';
+                document.getElementById('modalDirect').href = m.direct || '#';
+
+                document.getElementById('mkvModal').classList.remove('hidden');
+                videoPlayer.play();
+            };
+        }
+
+        function closeMkvModal() {
+            const videoPlayer = document.getElementById('videoPlayer');
+            videoPlayer.pause();
+            videoPlayer.src = "";
+            if (currentObjectUrl) {
+                URL.revokeObjectURL(currentObjectUrl);
+                currentObjectUrl = null;
+            }
+            document.getElementById('mkvModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
